@@ -274,7 +274,7 @@ const doAddAvailabilityShake = () => {
                                     @click="selectedAttendee = selectedAttendee === attendee ? selectedAttendee = null : selectedAttendee = attendee">
                                     • <span class="sr-only">Select</span> {{ attendee.name }}
                                 </button>
-                                <button @click="attendee.showDelete = true" aria-label="Delete responder" class="cursor-pointer ml-2"
+                                <button @click="attendee.showDelete = true" :aria-label="'Delete response from ' + attendee.name" class="cursor-pointer ml-2"
                                     :dusk="'delete_responder_' + attendee.name">
                                     <i class="fa fa-xmark text-red-600 text-sm"></i>
                                 </button>
