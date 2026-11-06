@@ -93,6 +93,7 @@ const onHeaderUpdate = () => {
 }
 
 const encryptAndUpdateRota = (successCallback) => {
+    posting.value = true;
     formErrors.value = {};
 
     let dataForm = {
@@ -124,6 +125,9 @@ const encryptAndUpdateRota = (successCallback) => {
                     formErrors.value[k] = v[0];
                 });
             }
+        })
+        .then(() => {
+            posting.value = false;
         });
 }
 
@@ -192,6 +196,9 @@ const openAddPersonModal = (role, timeslot) => {
 
 const closeAddPersonModal = () => {
     addPersonModalShow.value = false;
+}
+
+const addPersonModalClosed = () => {
     addPersonModalData.value = {role: null, timeslot: null};
     addPersonForm.value.name = null;
 }
@@ -374,7 +381,7 @@ onMounted(async() => {
                                     class="border border-gray-400 px-2 py-1 relative text-center min-w-40 group"
                                     :class="[!headersLocked ? 'pointer-events-none opacity-50' : '']"
                                     :disabled="!headersLocked"
-                                    :inert="headersLocked"
+                                    :inert="!headersLocked"
                                 >
                                     <ul>
                                         <li
@@ -431,8 +438,11 @@ onMounted(async() => {
             v-model="addPersonModalShow"
             class="flex justify-center items-center"
             content-class="bg-white rounded relative"
+            @closed="addPersonModalClosed"
         >
-            <form @submit.prevent="addPerson(addPersonForm.name, addPersonModalData.role, addPersonModalData.timeslot)">
+            <form @submit.prevent="addPerson(addPersonForm.name, addPersonModalData.role, addPersonModalData.timeslot)"
+                :inert="posting"
+                :class="[posting ? 'opacity-75' : '']">
                 <div class="w-xs md:w-xl p-5 mx-2 max-w-screen">
                     <fieldset class="mb-3">
                         <VLegend class="mb-4">
@@ -453,7 +463,10 @@ onMounted(async() => {
                     </fieldset>
                     <div class="flex justify-between">
                         <VButton type="button" color="secondary" @click="addPersonModalShow = false">Cancel</VButton>
-                        <VButton type="submit">Add Person</VButton>
+                        <VButton type="submit">
+                            Add Person
+                            <i class="fa fa-spinner fa-spin" v-if="posting"></i>
+                        </VButton>
                     </div>
                 </div>
             </form>
@@ -462,7 +475,11 @@ onMounted(async() => {
             v-model="deleteModal.shown" class="flex justify-center items-center"
             content-class="bg-white p-5 rounded relative">
             <button class="absolute top-0 right-1 cursor-pointer" @click="deleteModal.shown = false" aria-label="Close Modal"><i class="fa fa-xmark"></i></button>
-            <form @submit.prevent="deleteModal.onDelete(); deleteModal.shown = false;">
+            <form
+                @submit.prevent="deleteModal.onDelete(); deleteModal.shown = false;"
+                :inert="posting"
+                :class="[posting ? 'opacity-75' : '']"
+            >
                 <span class="break-all">Are you sure?</span>
                 <div class="flex items-center justify-between mt-5 gap-4">
                     <VButton dusk="delete-user-btn" type="submit" color="danger">Delete</VButton>
