@@ -27,6 +27,7 @@ const selectedDay = defineModel('selectedDay', {type: Object, default: null});
 
 const dateFormat = 'YYYY-MM-DD';
 const dateTimeFormat = 'YYYY-MM-DD HH:mm';
+const joinedDateFormat = 'YYYY-MM-DD-HH-mm';
 const timeFormat = 'HH:mm';
 const generalError = ref(null);
 const days = ref([]);
@@ -38,8 +39,10 @@ const availability = ref({
     name: null,
     dates: {},
 });
+const availabilityDateTimes = ref({});
 const currentDiscoModeColorIndex = ref(0);
 const discoModeColors = ['red', 'orange', 'yellow', 'green', 'blue', 'violet'];
+let latestPointerEvent = null;
 
 const paginatedDays = computed(() => {
     let startIndex = perPage.value * page.value;
@@ -101,8 +104,12 @@ const generateDays = () => {
     const currDate = startDate.clone();
     while(currDate <= endDate) {
         if(dates && dates.length && dates.includes(currDate.format(dateFormat))) {
+            let newDate = currDate.clone();
             days.value.push({
-                date: currDate.clone(),
+                date: newDate,
+                dateString: newDate.format(dateFormat),
+                dateStringD: newDate.format('D'),
+                dateStringddd: newDate.format('ddd'),
             });
         }
         currDate.add(1, 'day');
@@ -125,15 +132,35 @@ const generateDays = () => {
         times.value.push({
             time: time,
             userTime: userTime,
+            userTimeStringHa: userTime.format('h a'),
+            userTimeStringHmma: userTime.format('h:mm a'),
             tzTimeDiffInDays: tzTimeDiffInDays,
+            timeString: time.format(timeFormat),
+            timeStringHa: time.format('h a'),
+            timeStringHmma: time.format('h:mm a'),
         });
         currTime.add(30, 'minutes');
     }
+
+    days.value.forEach(date => {
+        times.value.forEach(time => {
+            availabilityDateTimes.value[date.dateString + time.timeString] = {
+                dateString: date.dateString,
+                timeString: time.timeString,
+                dateTimeString: addDateAndTime(date.date, time.time).format(dateTimeFormat),
+                joinedDateFormat: addDateAndTime(date.date, time.time).format(joinedDateFormat),
+            };
+        });
+    });
 }
 
 const generateFreshAvailability = () => {
     availability.value.dates = {};
     availability.value.name = null;
+}
+
+const lookupAvailabilityDateTime = (date, time) => {
+    return availabilityDateTimes.value[date.dateString + time.timeString];
 }
 
 const addDateAndTime = (date, time, tz) => {
@@ -142,18 +169,18 @@ const addDateAndTime = (date, time, tz) => {
 }
 
 const addOrUpdateAvailability = (dateIndex, timeIndex, value) => {
-    let date = days.value[dateIndex].date;
-    let time = times.value[timeIndex].time;
-    availability.value.dates[addDateAndTime(date, time).format(dateTimeFormat)] = value;
+    let date = days.value[dateIndex];
+    let time = times.value[timeIndex];
+    availability.value.dates[lookupAvailabilityDateTime(date, time).dateTimeString] = value;
 }
 
 const getAvailability = (date, time) => {
-    return availability.value.dates[addDateAndTime(date, time).format(dateTimeFormat)];
+    return availability.value.dates[lookupAvailabilityDateTime(date, time).dateTimeString];
 }
 
 const getAvailabilityByIndex = (dateIndex, timeIndex) => {
-    let date = days.value[dateIndex].date;
-    let time = times.value[timeIndex].time;
+    let date = days.value[dateIndex];
+    let time = times.value[timeIndex];
     return getAvailability(date, time);
 }
 
@@ -272,6 +299,15 @@ const hoverEnter = (dateIndex, timeIndex) => {
 }
 
 const pointerMove = (event) => {
+    latestPointerEvent = event;
+}
+
+const actionLatestPointerMove = () => {
+    if(!latestPointerEvent) {
+        return;
+    }
+    let event = latestPointerEvent;
+    latestPointerEvent = null;
     document.querySelectorAll('.grid-square').forEach(el => {
         let rect = el.getBoundingClientRect();
         if(event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom) {
@@ -312,6 +348,11 @@ const setDiscoModeInterval = () => {
     }, 300);
 }
 
+const setActionPointerEventInterval = () => {
+    // ~24fps
+    setInterval(actionLatestPointerMove, 40);
+}
+
 const doAddAvailabilityShake = () => {
     emit('do-add-availability-shake');
 }
@@ -321,6 +362,7 @@ onMounted(() => {
     document.addEventListener('touchend', stopDrag);
     addEventListener("resize", updatePageSize);
     updatePageSize();
+    setActionPointerEventInterval();
     setDiscoModeInterval();
 });
 
@@ -367,8 +409,8 @@ const submit = () => {
                         <th scope="col" class="w-11"><span class="sr-only">Times</span></th>
                         <th scope="col" v-for="day in paginatedDays.days">
                             <div class="flex flex-col items-center font-normal select-none">
-                                <span class="uppercase text-xs">{{ day.date.format('ddd') }}</span>
-                                <span>{{ day.date.format('D') }}</span>
+                                <span class="uppercase text-xs">{{ day.dateStringddd }}</span>
+                                <span>{{ day.dateStringD }}</span>
                             </div>
                         </th>
                     </tr>
@@ -378,13 +420,13 @@ const submit = () => {
                         <th scope="row" class="text-xs md:text-sm text-right pr-2 w-2 align-top font-normal">
                             <span v-if="showDifferentTimezoneInfo" class="select-none text-nowrap">
                                 <time v-if="timeIndex % 2 == 0">
-                                    {{ time.userTime.format('h a') }}
+                                    {{ time.userTimeStringHa }}
                                     <span v-if="time.tzTimeDiffInDays != null" class="sr-only">
                                         {{ time.tzTimeDiffInDays }}
                                     </span>
                                 </time>
                                 <time v-else>
-                                    <span class="sr-only">{{ time.userTime.format('h:mm a') }}</span>
+                                    <span class="sr-only">{{ time.userTimeStringHmma }}</span>
                                     <span v-if="time.tzTimeDiffInDays != null"
                                         class="inline-block text-xs bg-yellow-200 text-gray-700 rounded-full px-1">
                                         {{ time.tzTimeDiffInDays }}
@@ -392,8 +434,8 @@ const submit = () => {
                                 </time>
                             </span>
                             <span v-else :class="[timeIndex % 2 == 0 ? '' : 'sr-only']" class="select-none text-nowrap">
-                                <time v-if="timeIndex % 2 == 0">{{ time.time.format('h a') }}</time>
-                                <time v-else>{{ time.time.format('h:mm a') }}</time>
+                                <time v-if="timeIndex % 2 == 0">{{ time.timeStringHa }}</time>
+                                <time v-else>{{ time.timeStringHmma }}</time>
                             </span>
                         </th>
                         <td
@@ -402,7 +444,7 @@ const submit = () => {
                             class="border border-gray-400 h-5 relative"
                             :class="[
                                 timeIndex % 2 == 0 ? 'border-b-0' : 'border-t-0',
-                                selectedDayIsSame(day, time) ? 'border-dashed border border-gray-600' : '',
+                                mode == constants.MEETING_MODE_SHOW && selectedDayIsSame(day, time) ? 'border-dashed border border-gray-600' : '',
                             ]"
                         >
                             <div v-if="mode == constants.MEETING_MODE_ADD" class="grid-square h-full flex items-center justify-center relative"
@@ -410,17 +452,17 @@ const submit = () => {
                                 :data-dateindex="dateIndex"
                                 :data-timeindex="timeIndex"
                                 :class="[
-                                    {[constants.AVAILABILITY_YES]: 'bg-green-400', [constants.AVAILABILITY_MAYBE]: 'bg-yellow-300', [constants.AVAILABILITY_NO]: ''}[getAvailability(day.date, time.time)]
+                                    {[constants.AVAILABILITY_YES]: 'bg-green-400', [constants.AVAILABILITY_MAYBE]: 'bg-yellow-300', [constants.AVAILABILITY_NO]: ''}[getAvailability(day, time)]
                                 ]"
-                                :dusk="'availability_selector_' + addDateAndTime(day.date, time.time).format('YYYY-MM-DD-HH-mm')"
+                                :dusk="'availability_selector_' + lookupAvailabilityDateTime(day, time).joinedDateFormat"
                             >
                                 <div
                                     :class="[symbolMode ? '' : 'sr-only']"
                                     class="text-center text-gray-600 text-xs"
-                                    :dusk="'availability_icon_' + addDateAndTime(day.date, time.time).format('YYYY-MM-DD-HH-mm')"
+                                    :dusk="'availability_icon_' + lookupAvailabilityDateTime(day, time).joinedDateFormat"
                                 >
-                                    <i class="far fa-circle-check" v-if="getAvailability(day.date, time.time) == constants.AVAILABILITY_YES" aria-label="Yes"></i>
-                                    <i class="far fa-circle-question" v-else-if="getAvailability(day.date, time.time) == constants.AVAILABILITY_MAYBE" aria-label="Maybe"></i>
+                                    <i class="far fa-circle-check" v-if="getAvailability(day, time) == constants.AVAILABILITY_YES" aria-label="Yes"></i>
+                                    <i class="far fa-circle-question" v-else-if="getAvailability(day, time) == constants.AVAILABILITY_MAYBE" aria-label="Maybe"></i>
                                     <span v-else class="sr-only">No</span>
                                 </div>
                                 <button type="button" class="absolute inset-0"
@@ -429,9 +471,9 @@ const submit = () => {
                                     @pointerdown="startDrag(dateIndex, timeIndex)"
                                     @mouseenter="hoverEnter(dateIndex, timeIndex)"
                                     @pointermove="pointerMove"
-                                    :dusk="'availability_btn_' + addDateAndTime(day.date, time.time).format('YYYY-MM-DD-HH-mm')">
-                                    <span class="sr-only" v-if="getAvailability(day.date, time.time) == constants.AVAILABILITY_YES">Change to maybe</span>
-                                    <span class="sr-only" v-else-if="getAvailability(day.date, time.time) == constants.AVAILABILITY_MAYBE">Change to no</span>
+                                    :dusk="'availability_btn_' + lookupAvailabilityDateTime(day, time).joinedDateFormat">
+                                    <span class="sr-only" v-if="getAvailability(day, time) == constants.AVAILABILITY_YES">Change to maybe</span>
+                                    <span class="sr-only" v-else-if="getAvailability(day, time) == constants.AVAILABILITY_MAYBE">Change to no</span>
                                     <span class="sr-only" v-else>Change to yes</span>
                                 </button>
                             </div>
