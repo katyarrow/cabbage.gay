@@ -282,11 +282,7 @@ onMounted(async() => {
         <div v-if="!loaded" class="flex items-center justify-center mt-10">
             <span class="animate-pulse font-semibold text-2xl" v-if="!loaded">Loading...</span>
         </div>
-        <div
-            v-else
-            :class="[posting ? 'hidden' : '']"
-            :aria-hidden="posting"
-        >
+        <div>
             <div class="flex items-center gap-2 py-3">
                 <h1 class="text-xl font-bold tracking-wider text-left break-all">{{ rota.name }}</h1>
                 <VButton size="xs" @click="copyLink" class="" dusk="share-btn">
@@ -294,9 +290,6 @@ onMounted(async() => {
                     <span class="flex items-center gap-1" v-else>Copied <i class="fas fa-check"></i></span>
                 </VButton>
             </div>
-        </div>
-        <div v-if="posting" class="flex items-center justify-center mt-10">
-            <span class="animate-pulse font-semibold text-2xl">Sending data...</span>
         </div>
         <component :is="headersLocked ? 'div' : 'form'" @submit.prevent="submitHeaders">
             <div class="flex items-center max-w-full gap-2 justify-center">
@@ -381,6 +374,7 @@ onMounted(async() => {
                                     class="border border-gray-400 px-2 py-1 relative text-center min-w-40 group"
                                     :class="[!headersLocked ? 'pointer-events-none opacity-50' : '']"
                                     :disabled="!headersLocked"
+                                    :inert="headersLocked"
                                 >
                                     <ul>
                                         <li
