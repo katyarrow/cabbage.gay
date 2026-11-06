@@ -23,9 +23,9 @@ const completeCaptcha = async () => {
     completed.value = false;
     solvedToken.value = null;
     error.value = false;
+    started.value = true;
     let response = await axios.get(props.challengeRoute);
     let captcha = response.data.data;
-    started.value = true;
     let pow = new POW();
     pow.calculatePowAnswers(captcha);
     let interval = setInterval(() => {
