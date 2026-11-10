@@ -289,14 +289,14 @@ onMounted(async() => {
         <div v-if="!loaded" class="flex items-center justify-center mt-10">
             <span class="animate-pulse font-semibold text-2xl" v-if="!loaded">Loading...</span>
         </div>
-        <div>
-            <div class="flex items-center gap-2 py-3">
-                <h1 class="text-xl font-bold tracking-wider text-left break-all">{{ rota.name }}</h1>
+        <div class="my-3">
+            <div class="md:text-right">
                 <VButton size="xs" @click="copyLink" class="" dusk="share-btn">
                     <span class="flex items-center gap-1" v-if="!shared">Share <i class="fas fa-share"></i></span>
                     <span class="flex items-center gap-1" v-else>Copied <i class="fas fa-check"></i></span>
                 </VButton>
             </div>
+            <h1 class="text-xl font-bold tracking-wider text-center break-all">{{ rota.name }}</h1>
         </div>
         <component :is="headersLocked ? 'div' : 'form'" @submit.prevent="submitHeaders">
             <div class="flex items-center max-w-full gap-2 justify-center">
@@ -346,7 +346,7 @@ onMounted(async() => {
                             <tr v-for="timeslot in rota.timeslots" draggable="false">
                                 <th
                                     scope="row"
-                                    class="sticky left-0 bg-white z-10 break-all"
+                                    class="sticky left-0 bg-white z-10 wrap-break-word w-full"
                                     :class="[!headersLocked ? 'border border-gray-600 bg-gray-100' : '']"
                                 >
                                     <div class="flex flex-col items-center font-normal select-none px-1">
