@@ -111,7 +111,7 @@ const validateForm = () => {
             <div class="my-5">
                 <VLabel class="text-left sr-only" for="name">Rota Name</VLabel>
                 <VInput type="text" name="name" id="name" placeholder="Rota Name" v-model="form.name" v-model:error="formErrors.name"
-                    maxlength="255"
+                    maxlength="100"
                     required></VInput>
             </div>
 
