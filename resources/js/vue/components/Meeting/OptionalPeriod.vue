@@ -566,7 +566,7 @@ const submit = () => {
                     </tr>
                 </tbody>
             </table>
-            <button dusk="next-page-btn" type="button" class="absolute -right-6 cursor-pointer" v-if="!paginatedDays.isLastPage" @click="nextPage">
+            <button dusk="next-page-btn" type="button" class="absolute -right-7 cursor-pointer" v-if="!paginatedDays.isLastPage" @click="nextPage">
                 <span class="sr-only">Next page</span>
                 <i class="fa fa-chevron-right text-3xl text-gray-300"></i>
             </button>
@@ -585,7 +585,7 @@ const submit = () => {
                 </VSelect>
             </div>
         </div>
-        <div class="flex gap-5 justify-center items-center" v-if="mode == constants.MEETING_MODE_ADD && paginatedDays.totalPages > 1">
+        <div class="flex gap-5 justify-center items-center text-nowrap" v-if="mode == constants.MEETING_MODE_ADD && paginatedDays.totalPages > 1">
             <VButton dusk="adding-prev-page-btn" type="button" size="sm" :disabled="paginatedDays.isFirstPage" @click="prevPage" class="flex-1 md:flex-auto">
                 <i class="fa fa-chevron-left"></i> Previous <span class="sr-only">Page</span>
             </VButton>
