@@ -4,10 +4,11 @@ import VCheckbox from './components/VCheckbox.vue';
 import VButton from './components/VButton.vue';
 import VAlert from './components/VAlert.vue';
 import moment from 'moment';
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, useTemplateRef } from 'vue';
 import EntirePeriod from './components/Meeting/EntirePeriod.vue';
 import { VueFinalModal } from 'vue-final-modal';
 import OptionalPeriod from './components/Meeting/OptionalPeriod.vue';
+import AvailabilityButton from './components/Meeting/AddAvailabilityButton.vue';
 import VLabel from './components/VLabel.vue';
 import LZString from 'lz-string';
 import constants from '#root/constants';
@@ -26,6 +27,8 @@ const shared = ref(false);
 const selectedAttendee = ref(null);
 const selectedDay = ref(null);
 const addAvailabilityButtonClass = ref('');
+const addAvailabilityButtonSm = useTemplateRef('addAvailabilityButtonSm');
+const addAvailabilityButtonLg = useTemplateRef('addAvailabilityButtonLg');
 
 const meeting = ref({
     name: null,
@@ -149,10 +152,8 @@ const setMode = modeToSet => {
 }
 
 const doAddAvailabilityShake = () => {
-    addAvailabilityButtonClass.value = 'animate-shake-once';
-    setTimeout(() => {
-        addAvailabilityButtonClass.value = '';
-    }, 500);
+    addAvailabilityButtonSm.value.doAddAvailabilityShake();
+    addAvailabilityButtonLg.value.doAddAvailabilityShake();
 }
 
 </script>
@@ -172,9 +173,9 @@ const doAddAvailabilityShake = () => {
             :aria-hidden="posting"
         >
             <div class="grid grid-cols-2 py-3">
-                <div class="flex flex-col">
+                <div class="flex flex-col col-span-2 md:col-span-1">
                     <div class="flex items-center">
-                        <h1 class="text-xl font-bold tracking-wider text-left">{{ meeting.name }}</h1>
+                        <h1 class="text-xl font-bold tracking-wider text-left wrap-break-word w-full">{{ meeting.name }}</h1>
                     </div>
                     <div class="flex items-center gap-3">
                         <span class="text-gray-600 whitespace-nowrap">
@@ -189,11 +190,13 @@ const doAddAvailabilityShake = () => {
                         </VButton>
                     </div>
                 </div>
-                <div class="flex flex-col justify-start items-end gap-2">
-                    <VButton size="sm" v-if="mode == constants.MEETING_MODE_SHOW" @click="setModeAdd" dusk="add-availability-btn" :class="addAvailabilityButtonClass">
-                        Add&nbsp;Availability
-                    </VButton>
-                    <VButton size="sm" v-if="mode == constants.MEETING_MODE_ADD" color="danger" @click="setModeShow" dusk="cancel-adding-availability-btn">Cancel</VButton>
+                <div class="hidden md:flex flex-col justify-start items-end gap-2">
+                    <AvailabilityButton
+                        :mode="mode"
+                        ref="addAvailabilityButtonLg"
+                        @addClick="setModeAdd"
+                        @cancelClick="setModeShow"
+                    ></AvailabilityButton>
                     <VLabel class="select-none hidden md:block" v-if="!meeting.entire_period">
                         Symbol Mode
                         <VCheckbox v-model="symbolMode"></VCheckbox>
@@ -218,6 +221,15 @@ const doAddAvailabilityShake = () => {
                             <VCheckbox v-model="symbolMode"></VCheckbox>
                         </VLabel>
                     </div>
+                </div>
+                <div class="flex justify-center md:hidden col-span-2 pt-5">
+                    <AvailabilityButton
+                        :mode="mode"
+                        buttonClass="flex-1 sm:flex-initial"
+                        ref="addAvailabilityButtonSm"
+                        @addClick="setModeAdd"
+                        @cancelClick="setModeShow"
+                    ></AvailabilityButton>
                 </div>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-5 gap-7">
