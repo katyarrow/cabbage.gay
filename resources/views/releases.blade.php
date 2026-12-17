@@ -4,6 +4,23 @@
 >
     <h1 class="text-3xl font-semibold tracking-wider text-center mb-5">Releases</h1>
 
+    <h2 class="text-xl font-semibold tracking-wider text-left mt-10">v2.0.2</h2>
+    <p>17/12/2026 Performance improvements, minor bug fixes, quality of life fixes.</p>
+    <ul class="list-disc ml-5">
+        <li class="my-3">Added buy me a coffee donation option.</li>
+        <li class="my-3">Updated composer.</li>
+        <li class="my-3">Clear attendee data when deleted.</li>
+        <li class="my-3">Fixed text on footer.</li>
+        <li class="my-3">Improved screen reader button text.</li>
+        <li class="my-3">Fix(?) captcha not showing on mobile.</li>
+        <li class="my-3">Fixed tabbing issue.</li>
+        <li class="my-3">Fixed accidental double form submissions.</li>
+        <li class="my-3">Improved speed of swiping to add availability on polls.</li>
+        <li class="my-3">Updated validation on some fields.</li>
+        <li class="my-3">Fixed mobile layout for meetings with long titles.</li>
+        <li class="my-3">When returning to page with rota, get the latest rota data.</li>
+    </ul>
+
     <h2 class="text-xl font-semibold tracking-wider text-left mt-10">v2.0.1</h2>
     <p>26/10/2026 Minor bug fixes and changes for previous release.</p>
     <ul class="list-disc ml-5">

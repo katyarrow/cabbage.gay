@@ -16,6 +16,21 @@ Ideally a dockerized version of this setup will be created in future but for now
 
 ## Releases
 
+### v2.0.2
+17/12/2026 Performance improvements, minor bug fixes, quality of life fixes.
+- Added buy me a coffee donation option.
+- Updated composer.
+- Clear attendee data when deleted.
+- Fixed text on footer.
+- Improved screen reader button text.
+- Fix(?) captcha not showing on mobile.
+- Fixed tabbing issue.
+- Fixed accidental double form submissions.
+- Improved speed of swiping to add availability on polls.
+- Updated validation on some fields.
+- Fixed mobile layout for meetings with long titles.
+- When returning to page with rota, get the latest rota data.
+
 ### v2.0.1
 26/10/2026 Minor bug fixes and changes for previous release.
 - Fixed an issue with padding.
