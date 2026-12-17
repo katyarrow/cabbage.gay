@@ -121,6 +121,8 @@ const encryptAndUpdateRota = (successCallback) => {
         .catch(error => {
             globalError.value = 'Something went wrong.';
             if(error.response && error.response.data.errors) {
+                console.log(error);
+                
                 Object.entries(error.response.data.errors).forEach(([k, v]) => {
                     formErrors.value[k] = v[0];
                 });
@@ -326,15 +328,41 @@ onMounted(async() => {
                                         <span v-if="headersLocked" class="break-all"><b>{{ role.name }}</b></span>
                                         <div v-else class="flex items-center gap-1 px-1">
                                             <label :for="'roleEditInput' + role.id" class="sr-only">Edit role</label>
-                                            <button type="button" class="cursor-pointer" @click="moveRoleLeft(role)" v-if="rota.roles.length > 1">
+                                            <button
+                                                type="button"
+                                                class="cursor-pointer"
+                                                @click="moveRoleLeft(role)"
+                                                v-if="rota.roles.length > 1"
+                                                :dusk="'move-role-left-btn-' + role.id"
+                                            >
                                                 <i class="fas fa-angle-left fa-xs text-gray-400" aria-label="Move role left" title="Move role left"></i>
                                             </button>
-                                            <input class="text-center w-full" type="text" v-model="role.name" :id="'roleEditInput' + role.id"
-                                                placeholder="Role..." @input="onHeaderUpdate" maxlength="64">
-                                            <button type="button" class="cursor-pointer" @click="moveRoleRight(role)" v-if="rota.roles.length > 1">
+                                            <input
+                                                class="text-center w-full"
+                                                type="text"
+                                                v-model="role.name"
+                                                :id="'roleEditInput' + role.id"
+                                                placeholder="Role..."
+                                                @input="onHeaderUpdate"
+                                                maxlength="64"
+                                                :dusk="'role-input-' + role.id"
+                                            >
+                                            <button
+                                                type="button"
+                                                class="cursor-pointer"
+                                                @click="moveRoleRight(role)"
+                                                v-if="rota.roles.length > 1"
+                                                :dusk="'move-role-right-btn-' + role.id"
+                                            >
                                                 <i class="fas fa-angle-right fa-xs text-gray-400" aria-label="Move role right" title="Move role right"></i>
                                             </button>
-                                            <button type="button" class="cursor-pointer mx-2" @click="deleteModal.shown = true; deleteModal.onDelete = () => removeRole(role)" v-if="rota.roles.length > 1">
+                                            <button
+                                                type="button"
+                                                class="cursor-pointer mx-2"
+                                                @click="deleteModal.shown = true; deleteModal.onDelete = () => removeRole(role)"
+                                                v-if="rota.roles.length > 1"
+                                                :dusk="'delete-role-btn-' + role.id"
+                                            >
                                                 <i class="fas fa-trash fa-xs text-gray-400" aria-label="Remove role" title="Remove role"></i>
                                             </button>
                                         </div>
@@ -359,17 +387,35 @@ onMounted(async() => {
                                                 v-model="timeslot.name"
                                                 :id="'timeslotEditInput' + timeslot.id"
                                                 @input="onHeaderUpdate"
-                                                maxlDown="64"
+                                                maxlength="64"
+                                                :dusk="'timeslot-input-' + timeslot.id"
                                             >
                                             <div class="flex flex-col justify-center gap-1">
-                                                <button type="button" class="cursor-pointer" @click="moveTimeslotUp(timeslot)" v-if="rota.timeslots.length > 1">
+                                                <button
+                                                    type="button"
+                                                    class="cursor-pointer"
+                                                    @click="moveTimeslotUp(timeslot)"
+                                                    v-if="rota.timeslots.length > 1"
+                                                    :dusk="'move-timeslot-up-btn-' + timeslot.id"
+                                                >
                                                     <i class="fas fa-angle-up fa-xs text-gray-400" aria-label="Move timeslot up" title="Move timeslot up"></i>
                                                 </button>
-                                                <button type="button" class="cursor-pointer" @click="deleteModal.shown = true; deleteModal.onDelete = () => removeTimeslot(timeslot)"
-                                                    v-if="rota.timeslots.length > 1">
+                                                <button
+                                                    type="button"
+                                                    class="cursor-pointer"
+                                                    @click="deleteModal.shown = true; deleteModal.onDelete = () => removeTimeslot(timeslot)"
+                                                    v-if="rota.timeslots.length > 1"
+                                                    :dusk="'delete-timeslot-btn-' + timeslot.id"
+                                                >
                                                     <i class="fas fa-trash fa-xs text-gray-400" aria-label="Remove slot" title="Remove slot"></i>
                                                 </button>
-                                                <button type="button" class="cursor-pointer" @click="moveTimeslotDown(timeslot)" v-if="rota.timeslots.length > 1">
+                                                <button
+                                                    type="button"
+                                                    class="cursor-pointer"
+                                                    @click="moveTimeslotDown(timeslot)"
+                                                    v-if="rota.timeslots.length > 1"
+                                                    :dusk="'move-timeslot-down-btn-' + timeslot.id"
+                                                >
                                                     <i class="fas fa-angle-down fa-xs text-gray-400" aria-label="Move timeslot down" title="Move timeslot down"></i>
                                                 </button>
                                             </div>
@@ -389,7 +435,11 @@ onMounted(async() => {
                                             class="bg-gray-300 rounded-full px-1 py-px my-1 font-semibold"
                                         >
                                             {{ person.name }}
-                                            <button @click="removePerson(person)" class="text-gray-500 text-xs cursor-pointer">
+                                            <button
+                                                @click="removePerson(person)"
+                                                class="text-gray-500 text-xs cursor-pointer"
+                                                :dusk="'remove-person-btn-' + person.id"
+                                            >
                                                 <i class="fa fa-trash" :aria-label="'Remove ' + person.name"></i>
                                             </button>
                                         </li>
@@ -399,6 +449,7 @@ onMounted(async() => {
                                         class="opacity-50"
                                         aria-label="Add person"
                                         @click="openAddPersonModal(role, timeslot)"
+                                        :dusk="'add-person-btn-' + role.id + '-' + timeslot.id"
                                     >
                                         <i class="fas fa-plus pl-px"></i>
                                     </VButton>
@@ -414,6 +465,7 @@ onMounted(async() => {
                         size="sm"
                         v-if="!headersLocked && rota.roles.length < 24"
                         @click="addRole()"
+                        dusk="add-role-btn"
                     >
                         <i class="fas fa-plus" aria-label="Add role" title="Add role"></i>
                     </VButton>
@@ -426,6 +478,7 @@ onMounted(async() => {
                     size="sm"
                     v-if="!headersLocked && rota.timeslots.length < 96"
                     @click="addTimeslot()"
+                    dusk="add-timeslot-btn"
                 >
                     <i class="fas fa-plus" aria-label="Add slot" title="Add slot"></i>
                 </VButton>
@@ -449,7 +502,13 @@ onMounted(async() => {
                             Add person to {{ addPersonModalData.role.name }} for {{ addPersonModalData.timeslot.name }}
                         </VLegend>
                         <VLabel for="addPersonName">Name</VLabel>
-                        <VInput id="addPersonName" v-model="addPersonForm.name" maxlength="32" required></VInput>
+                        <VInput
+                            id="addPersonName"
+                            v-model="addPersonForm.name"
+                            maxlength="32"
+                            required
+                            dusk="add-person-name-input"
+                        ></VInput>
                         <ul class="flex gap-2 flex-wrap items-center">
                             <li v-for="person in uniquePeopleList()" class="my-3">
                                 <VButton
@@ -457,13 +516,14 @@ onMounted(async() => {
                                     @click="addPersonForm.name = person"
                                     color="secondary"
                                     size="sm"
+                                    :dusk="'fill-person-name-btn-' + person"
                                 >{{ person }}</VButton>
                             </li>
                         </ul>
                     </fieldset>
                     <div class="flex justify-between">
                         <VButton type="button" color="secondary" @click="addPersonModalShow = false">Cancel</VButton>
-                        <VButton type="submit">
+                        <VButton type="submit" dusk="add-person-submit-btn">
                             Add Person
                             <i class="fa fa-spinner fa-spin" v-if="posting"></i>
                         </VButton>
@@ -482,8 +542,8 @@ onMounted(async() => {
             >
                 <span class="break-all">Are you sure?</span>
                 <div class="flex items-center justify-between mt-5 gap-4">
-                    <VButton dusk="delete-user-btn" type="submit" color="danger">Delete</VButton>
-                    <VButton type="button" color="secondary" @click="deleteModal.shown = false">Cancel</VButton>
+                    <VButton type="submit" color="danger" dusk="delete-modal-submit-btn">Delete</VButton>
+                    <VButton type="button" color="secondary" @click="deleteModal.shown = false" dusk="delete-modal-cancel-btn">Cancel</VButton>
                 </div>
             </form>
         </VueFinalModal>

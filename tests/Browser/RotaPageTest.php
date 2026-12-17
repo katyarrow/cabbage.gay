@@ -22,6 +22,11 @@ class RotaPageTest extends DuskTestCase
             $browser->assertSeeIn('table tbody tr:nth-child(4) th', '3pm-4pm');
             $browser->assertSeeIn('table tbody tr:nth-child(5) th', '4pm-5pm');
             $browser->assertSeeIn('table thead th:nth-child(2)', 'Availability');
+            $browser->assertButtonEnabled('@add-person-btn-1-1');
+            $browser->assertButtonEnabled('@add-person-btn-1-2');
+            $browser->assertButtonEnabled('@add-person-btn-1-3');
+            $browser->assertButtonEnabled('@add-person-btn-1-4');
+            $browser->assertButtonEnabled('@add-person-btn-1-5');
         });
     }
 }
