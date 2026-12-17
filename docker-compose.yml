@@ -97,6 +97,9 @@ services:
         image: selenium/standalone-chromium
         extra_hosts:
             - 'host.docker.internal:host-gateway'
+        environment:
+            # Allow multiple browser instances to run simultaneously
+            - SE_NODE_MAX_SESSIONS=5
         volumes:
             - '/dev/shm:/dev/shm'
         networks:
