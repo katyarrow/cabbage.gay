@@ -122,7 +122,7 @@ const encryptAndUpdateRota = (successCallback) => {
             globalError.value = 'Something went wrong.';
             if(error.response && error.response.data.errors) {
                 console.log(error);
-                
+
                 Object.entries(error.response.data.errors).forEach(([k, v]) => {
                     formErrors.value[k] = v[0];
                 });
@@ -250,6 +250,25 @@ const decryptAndSetRotaData = async (rotaData) => {
     });
 }
 
+const setUpListeners = () => {
+    document.addEventListener('visibilitychange', () => {
+        if(!document.hidden) {
+            posting.value = true;
+            axios.get(rota.value.show_route)
+                .then(response => {
+                    decryptAndSetRotaData(response.data.data);
+                    rota.value.version = response.data.version;
+                })
+                .catch(() => {
+                    globalError.value = 'Something went wrong.';
+                })
+                .then(() => {
+                    posting.value = false;
+                });
+        }
+    });
+}
+
 const setUpEchoListeners = () => {
     Echo.channel(`rota.${rota.value.identifier}.updated`)
         .listen('.rota.updated', (event) => {
@@ -280,6 +299,7 @@ onMounted(async() => {
     rotaTitle = rotaTitle.length < rota.value.name.length ? rotaTitle + '...' : rotaTitle;
     document.getElementsByTagName('title')[0].innerHTML = rotaTitle + ' - ' + props.siteTitle;
 
+    setUpListeners();
     setUpEchoListeners();
 });
 

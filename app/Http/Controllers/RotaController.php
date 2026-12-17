@@ -17,8 +17,11 @@ class RotaController extends Controller
         return view('create-rota');
     }
 
-    public function show(Rota $rota): View
+    public function show(Rota $rota): View|RotaResourceSimple
     {
+        if(request()->expectsJson()) {
+            return new RotaResourceSimple($rota);
+        }
         return view('rota', [
             'rota' => $rota,
         ]);
