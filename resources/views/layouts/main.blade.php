@@ -32,7 +32,7 @@
             'resources/js/app.js',
         ])
         @if ($attributes->has('broadcasting') && $attributes->get('broadcasting'))
-            @vite(['resources/js/broadcasting.js']);
+            @vite(['resources/js/broadcasting.js'])
         @endif
     </head>
     <body>
