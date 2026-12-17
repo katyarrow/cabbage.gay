@@ -7,7 +7,7 @@ use Tests\DuskTestCase;
 
 class InstructionsPageTest extends DuskTestCase
 {
-    public function test_faq_page_loads(): void
+    public function test_instructions_page_loads(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/instructions');
