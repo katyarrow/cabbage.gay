@@ -8,7 +8,7 @@
     <p>17/12/2026 Performance improvements, minor bug fixes, quality of life fixes.</p>
     <ul class="list-disc ml-5">
         <li class="my-3">Added buy me a coffee donation option.</li>
-        <li class="my-3">Updated composer.</li>
+        <li class="my-3">Updated backend and frontend for security.</li>
         <li class="my-3">Clear attendee data when deleted.</li>
         <li class="my-3">Fixed text on footer.</li>
         <li class="my-3">Improved screen reader button text.</li>

@@ -19,7 +19,7 @@ Ideally a dockerized version of this setup will be created in future but for now
 ### v2.0.2
 17/12/2026 Performance improvements, minor bug fixes, quality of life fixes.
 - Added buy me a coffee donation option.
-- Updated composer.
+- Updated backend for security.
 - Clear attendee data when deleted.
 - Fixed text on footer.
 - Improved screen reader button text.
